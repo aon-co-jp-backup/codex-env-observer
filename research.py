@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from document_fetch import enrich_official_sources
 from google_search import google_results
+from source_quality import finalize_sources
 
 OFFICIAL = {
  "rust":["https://doc.rust-lang.org/book/","https://doc.rust-lang.org/reference/"],
@@ -50,8 +51,10 @@ def research(query, limit=8, aruaru_url=None):
                                     "url":item.get("url") or item.get("link"),"retrieved_at":collected})
         except Exception as e: sources.append({"kind":"aruaru-search","status":"unavailable","error":type(e).__name__,"http_status":getattr(e,"code",None),"retrieved_at":collected})
     enrich_official_sources(sources)
+    sources=finalize_sources(sources)
+    failures=sum(1 for x in sources if x.get("status")=="unavailable" or x.get("fetch_status")=="unavailable")
     return {"schema":"open-easy-diag-research/2","query":query,"collected_at":collected,
-            "review_required":True,"sources":sources}
+            "review_required":True,"source_count":len(sources),"failed_sources":failures,"sources":sources}
 def main():
     p=argparse.ArgumentParser(); p.add_argument("query"); p.add_argument("--limit",type=int,default=8)
     p.add_argument("--aruaru-url"); p.add_argument("--out",type=Path)
