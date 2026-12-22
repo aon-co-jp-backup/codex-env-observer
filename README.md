@@ -1,9 +1,15 @@
-﻿# Codex Environment Observer
+﻿# Open Easy Diag V2
 
-A local, read-only observer for Codex session records. It reports visible command startup failures and observed recovery intervals. It cannot inspect host internals or predict future recovery.
+Vendor-neutral local diagnostics for ChatGPT, Codex, Claude and Cursor. Cursor hooks can forward lifecycle JSON to the bundled adapter. Codex setup_error.json and recent sandbox logs are inspected read-only. No transcript, user email or conversation body is stored.
 
-## Quick start
+## Cursor
+Add this to .cursor/hooks.json:
+{"version":1,"hooks":{"stop":[{"command":"py -3 cursor_hook.py"}]}}
+Cursor hook input is normalized to open-easy-diag/1 and appended locally.
 
-`py -3 -m codex_env_observer --sessions "$HOME/.codex/sessions"`
+## Codex
+py -3 -m codex_env_observer.v2 status
+py -3 -m codex_env_observer.v2 failure "setup refresh failed"
+py -3 -m codex_env_observer.v2 recovery INCIDENT_ID
 
-The JSON response contains event counts and aggregate durations only. Session text and paths are never returned.
+The tool reports observed facts only. Future recovery ETA is unavailable. Data stays under the user's home directory.

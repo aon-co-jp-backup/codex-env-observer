@@ -1,9 +1,15 @@
-﻿# Codex環境オブザーバー
+﻿# Open Easy Diag V2
 
-Codexのセッション記録を読み取り専用で調べ、観測可能なコマンド起動失敗と復旧までの時間を集計します。ホスト内部を直接調べたり、将来の復旧時刻を予測したりはできません。
+ChatGPT・Codex・Claude・Cursorで共通利用できるローカル診断機能です。Cursor HooksのイベントJSONを付属アダプターで取り込みます。Codexのsetup_error.jsonと直近sandboxログは読み取り専用で調べます。会話本文・メールアドレス・transcriptは保存しません。
 
-## クイックスタート
+## Cursor
+.cursor/hooks.jsonに次を追加します。
+{"version":1,"hooks":{"stop":[{"command":"py -3 cursor_hook.py"}]}}
+Cursorのhook入力をopen-easy-diag/1へ変換してローカルに追記します。
 
-`py -3 -m codex_env_observer --sessions "$HOME/.codex/sessions"`
+## Codex
+py -3 -m codex_env_observer.v2 status
+py -3 -m codex_env_observer.v2 failure "setup refresh failed"
+py -3 -m codex_env_observer.v2 recovery INCIDENT_ID
 
-JSON応答には事象件数と時間の集計だけを含めます。セッション本文やパスは返しません。
+観測した事実のみを表示し、将来の復旧時刻は算出不可とします。記録はユーザーのホームディレクトリ内に保存します。
