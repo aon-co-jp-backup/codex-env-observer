@@ -33,12 +33,12 @@ def research(query, limit=8, aruaru_url=None):
     if base:
         try:
             body=json.dumps({"q":query,"n":max(1,min(limit,20)),"hl":"en","gl":"us"}).encode()
-            data=fetch_json(base.rstrip("/")+"/aruaru_search.v1.Search/Search",data=body)
+            data=fetch_json(base.rstrip("/")+"/aruaru_search.Search/Search",data=body)
             for item in data.get("results",[]):
-                if isinstance(item,dict) and item.get("url"):
+                if isinstance(item,dict) and (item.get("url") or item.get("link")):
                     sources.append({"kind":"aruaru-search","title":item.get("title",""),"snippet":item.get("snippet",""),
-                                    "url":item["url"],"retrieved_at":collected})
-        except Exception as e: sources.append({"kind":"aruaru-search","status":"unavailable","error":type(e).__name__,"retrieved_at":collected})
+                                    "url":item.get("url") or item.get("link"),"retrieved_at":collected})
+        except Exception as e: sources.append({"kind":"aruaru-search","status":"unavailable","error":type(e).__name__,"http_status":getattr(e,"code",None),"retrieved_at":collected})
     return {"schema":"open-easy-diag-research/2","query":query,"collected_at":collected,
             "review_required":True,"sources":sources}
 def main():
