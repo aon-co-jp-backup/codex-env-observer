@@ -1,7 +1,8 @@
 ﻿"""Evidence-oriented research pack for API/framework conversion."""
-import argparse, json, os, re, urllib.parse, urllib.request
+import argparse, json, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from document_fetch import enrich_official_sources
 
 OFFICIAL = {
  "rust":["https://doc.rust-lang.org/book/","https://doc.rust-lang.org/reference/"],
@@ -39,11 +40,13 @@ def research(query, limit=8, aruaru_url=None):
                     sources.append({"kind":"aruaru-search","title":item.get("title",""),"snippet":item.get("snippet",""),
                                     "url":item.get("url") or item.get("link"),"retrieved_at":collected})
         except Exception as e: sources.append({"kind":"aruaru-search","status":"unavailable","error":type(e).__name__,"http_status":getattr(e,"code",None),"retrieved_at":collected})
+    enrich_official_sources(sources)
     return {"schema":"open-easy-diag-research/2","query":query,"collected_at":collected,
             "review_required":True,"sources":sources}
 def main():
     p=argparse.ArgumentParser(); p.add_argument("query"); p.add_argument("--limit",type=int,default=8)
     p.add_argument("--aruaru-url"); p.add_argument("--out",type=Path)
+    if hasattr(sys.stdout,"reconfigure"): sys.stdout.reconfigure(encoding="utf-8",errors="backslashreplace")
     a=p.parse_args(); pack=research(a.query,a.limit,a.aruaru_url); text=json.dumps(pack,ensure_ascii=False,indent=2)
     if a.out: a.out.write_text(text+"\n",encoding="utf-8")
     print(text)

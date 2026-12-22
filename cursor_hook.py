@@ -5,7 +5,7 @@ from pathlib import Path
 def normalize_cursor(payload):
     name=str(payload.get("hook_event_name","unknown"))
     status=str(payload.get("status",""))
-    state="failure" if status.lower() in ("error","failed","failure") else "healthy"
+    state="failure" if status.lower() in ("error","failed","failure","aborted") else "healthy" if status.lower() in ("completed","success","healthy") else "unknown"
     return {"schema":"open-easy-diag/1","provider":"cursor","event":name,"state":state,
             "workspace_count":len(payload.get("workspace_roots",[])),
             "message":str(payload.get("error",""))[:300]}

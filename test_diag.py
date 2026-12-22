@@ -13,7 +13,7 @@ class DiagTests(unittest.TestCase):
         self.assertNotIn("user_email",event)
         self.assertNotIn("transcript_path",event)
     def test_cursor_defaults_to_healthy(self):
-        self.assertEqual(normalize_cursor({"hook_event_name":"workspaceOpen"})["state"],"healthy")
+        self.assertEqual(normalize_cursor({"hook_event_name":"workspaceOpen"})["state"],"unknown")
     def test_lifecycle(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"state.rjson"; i=record_failure(p,"sandbox failed")
