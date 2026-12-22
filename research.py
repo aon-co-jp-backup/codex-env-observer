@@ -9,6 +9,9 @@ OFFICIAL = {
  "axum":["https://docs.rs/axum/latest/axum/"],
  "poem":["https://docs.rs/poem/latest/poem/"],
  "cosmo":["https://cosmo-docs.wundergraph.com/","https://wundergraph.com/cosmo/features"],
+ "fastapi":["https://fastapi.tiangolo.com/","https://github.com/fastapi/fastapi"],
+ "rfastapi":["https://github.com/aon-co-jp/RFastAPI"],
+ "rfarea":["https://github.com/aon-co-jp/RFaRea"],
  "versionless":["https://graphql.org/learn/best-practices/"]
 }
 def fetch_json(url, headers=None, data=None):
