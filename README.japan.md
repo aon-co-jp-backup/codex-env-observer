@@ -15,3 +15,5 @@ py -3 -m codex_env_observer.v2 recovery INCIDENT_ID
 観測した事実のみを表示し、将来の復旧時刻は算出不可とします。記録はユーザーのホームディレクトリ内に保存します。
 
 診断と提案テストを連動実行するには py -3 -m codex_env_observer.v2 status --auto-test を実行します。
+
+調査パック生成: py -3 research.py "Rust Axum Poem Cosmo versionless" --out research.json

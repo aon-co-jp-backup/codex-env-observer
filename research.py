@@ -1,0 +1,49 @@
+﻿"""Evidence-oriented research pack for API/framework conversion."""
+import argparse, json, os, re, urllib.parse, urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+OFFICIAL = {
+ "rust":["https://doc.rust-lang.org/book/","https://doc.rust-lang.org/reference/"],
+ "axum":["https://docs.rs/axum/latest/axum/"],
+ "poem":["https://docs.rs/poem/latest/poem/"],
+ "cosmo":["https://cosmo-docs.wundergraph.com/","https://wundergraph.com/cosmo/features"],
+ "versionless":["https://graphql.org/learn/best-practices/"]
+}
+def fetch_json(url, headers=None, data=None):
+    req=urllib.request.Request(url,data=data,headers={"User-Agent":"OpenEasyDiag/2","Accept":"application/json",**(headers or {})})
+    with urllib.request.urlopen(req,timeout=12) as response: return json.loads(response.read(2_000_000))
+def research(query, limit=8, aruaru_url=None):
+    collected=datetime.now(timezone.utc).isoformat()
+    q=urllib.parse.quote(query)
+    sources=[{"kind":"google-search","url":"https://www.google.com/search?q="+q,"retrieved_at":collected},
+             {"kind":"github-search","url":"https://github.com/search?q="+q+"&type=repositories","retrieved_at":collected}]
+    terms=set(re.findall(r"[a-zA-Z][a-zA-Z0-9_-]*",query.lower()))
+    for key,urls in OFFICIAL.items():
+        if key in terms:
+            sources.extend({"kind":"official-docs","url":u,"retrieved_at":collected} for u in urls)
+    try:
+        data=fetch_json("https://api.github.com/search/repositories?q="+q+"&per_page="+str(max(1,min(limit,20))),
+                        {"Accept":"application/vnd.github+json"})
+        for item in data.get("items",[]):
+            sources.append({"kind":"github-repository","title":item.get("full_name"),"description":item.get("description"),
+              "url":item.get("html_url"),"stars":item.get("stargazers_count"),"retrieved_at":collected})
+    except Exception as e: sources.append({"kind":"github-api","error":type(e).__name__,"retrieved_at":collected})
+    base=aruaru_url or os.getenv("ARUARU_LLM_SEARCH_URL","http://127.0.0.1:4610")
+    if base:
+        try:
+            data=fetch_json(base.rstrip("/")+"/search?q="+q+"&n="+str(max(1,min(limit,20))))
+            for item in data.get("results",[]):
+                if isinstance(item,dict) and item.get("url"):
+                    sources.append({"kind":"aruaru-search","title":item.get("title",""),"snippet":item.get("snippet",""),
+                                    "url":item["url"],"retrieved_at":collected})
+        except Exception as e: sources.append({"kind":"aruaru-search","status":"unavailable","error":type(e).__name__,"retrieved_at":collected})
+    return {"schema":"open-easy-diag-research/2","query":query,"collected_at":collected,
+            "review_required":True,"sources":sources}
+def main():
+    p=argparse.ArgumentParser(); p.add_argument("query"); p.add_argument("--limit",type=int,default=8)
+    p.add_argument("--aruaru-url"); p.add_argument("--out",type=Path)
+    a=p.parse_args(); pack=research(a.query,a.limit,a.aruaru_url); text=json.dumps(pack,ensure_ascii=False,indent=2)
+    if a.out: a.out.write_text(text+"\n",encoding="utf-8")
+    print(text)
+if __name__=="__main__": main()
