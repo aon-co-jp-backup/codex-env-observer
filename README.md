@@ -13,3 +13,5 @@ py -3 -m codex_env_observer.v2 failure "setup refresh failed"
 py -3 -m codex_env_observer.v2 recovery INCIDENT_ID
 
 The tool reports observed facts only. Future recovery ETA is unavailable. Data stays under the user's home directory.
+
+Run diagnostics and automatically test recommendations with: py -3 -m codex_env_observer.v2 status --auto-test

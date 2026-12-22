@@ -56,7 +56,7 @@ def main():
     sub=p.add_subparsers(dest="command",required=True)
     f=sub.add_parser("failure"); f.add_argument("message")
     r=sub.add_parser("recovery"); r.add_argument("incident_id")
-    s=sub.add_parser("status"); s.add_argument("--codex-home",type=Path,default=Path.home()/".codex")
+    s=sub.add_parser("status"); s.add_argument("--codex-home",type=Path,default=Path.home()/".codex"); s.add_argument("--auto-test",action="store_true")
     a=p.parse_args()
     if a.command=="failure": out=record_failure(a.state,a.message)
     elif a.command=="recovery": out=record_recovery(a.state,a.incident_id)
@@ -64,6 +64,10 @@ def main():
         out={**report(a.state),"codex_local":inspect_codex(a.codex_home)}
         from recommendations import advise
         out.update(advise(out))
+        if a.auto_test:
+            from ai_autotest import run
+            out["automatic_tests"]=run()
     print(json.dumps(out,ensure_ascii=False,indent=2))
 if __name__=="__main__": main()
+
 
