@@ -32,7 +32,8 @@ def research(query, limit=8, aruaru_url=None):
     base=aruaru_url or os.getenv("ARUARU_LLM_SEARCH_URL","http://127.0.0.1:4610")
     if base:
         try:
-            data=fetch_json(base.rstrip("/")+"/search?q="+q+"&n="+str(max(1,min(limit,20))))
+            body=json.dumps({"q":query,"n":max(1,min(limit,20)),"hl":"en","gl":"us"}).encode()
+            data=fetch_json(base.rstrip("/")+"/aruaru_search.v1.Search/Search",data=body)
             for item in data.get("results",[]):
                 if isinstance(item,dict) and item.get("url"):
                     sources.append({"kind":"aruaru-search","title":item.get("title",""),"snippet":item.get("snippet",""),
