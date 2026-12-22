@@ -3,6 +3,7 @@ import argparse, json, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from document_fetch import enrich_official_sources
+from google_search import google_results
 
 OFFICIAL = {
  "rust":["https://doc.rust-lang.org/book/","https://doc.rust-lang.org/reference/"],
@@ -24,6 +25,9 @@ def research(query, limit=8, aruaru_url=None):
     q=urllib.parse.quote(query)
     sources=[{"kind":"google-search","url":"https://www.google.com/search?q="+q,"retrieved_at":collected},
              {"kind":"github-search","url":"https://github.com/search?q="+q+"&type=repositories","retrieved_at":collected}]
+    try:
+        for item in google_results(query,limit): sources.append({"kind":"google-result",**item,"retrieved_at":collected})
+    except Exception as exc: sources.append({"kind":"google-search","status":"unavailable","error":type(exc).__name__,"retrieved_at":collected})
     terms=set(re.findall(r"[a-zA-Z][a-zA-Z0-9_-]*",query.lower()))
     for key,urls in OFFICIAL.items():
         if key in terms:
