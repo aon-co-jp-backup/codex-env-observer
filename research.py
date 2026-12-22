@@ -12,6 +12,8 @@ OFFICIAL = {
  "fastapi":["https://fastapi.tiangolo.com/","https://github.com/fastapi/fastapi"],
  "rfastapi":["https://github.com/aon-co-jp/RFastAPI"],
  "rfarea":["https://github.com/aon-co-jp/RFaRea"],
+ "rpoem":["https://github.com/aon-co-jp/RPoem"],
+ "rporea":["https://github.com/aon-co-jp/RPoRea"],
  "versionless":["https://graphql.org/learn/best-practices/"]
 }
 def fetch_json(url, headers=None, data=None):
